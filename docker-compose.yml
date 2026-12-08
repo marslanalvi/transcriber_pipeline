@@ -1,0 +1,27 @@
+# API and workers as separate services sharing one data volume:
+# the API only accepts uploads and answers status queries; workers do the transcription.
+#
+#   docker compose up --build --scale worker=3
+services:
+  api:
+    build: .
+    command: transcriber serve --host 0.0.0.0 --port 8000 --workers 0
+    ports: ["8000:8000"]
+    environment:
+      TRANSCRIBER_ENGINE: whisper
+    volumes:
+      - data:/data
+
+  worker:
+    build: .
+    command: transcriber worker --threads 1
+    environment:
+      TRANSCRIBER_ENGINE: whisper
+      WHISPER_MODEL: base
+    volumes:
+      - data:/data
+      - models:/home/app/.cache/huggingface   # download model weights once, reuse across restarts
+
+volumes:
+  data: {}
+  models: {}
