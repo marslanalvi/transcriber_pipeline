@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Runtime data (uploads, normalized audio, chunk checkpoints, results, job DB)
+data/
+
+# Generated sample audio (re-create with scripts/make_samples.sh)
+samples/*
+!samples/.gitkeep

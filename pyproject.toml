@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "transcriber"
+version = "0.1.0"
+description = "Audio-to-text transcription pipeline with segment timestamps, a CLI and a REST API"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.5",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+# Default, production-quality engine (downloads model weights from Hugging Face on first use).
+whisper = ["faster-whisper>=1.0"]
+# Lightweight offline engine: the English model ships inside the wheel, no download needed.
+sphinx = ["pocketsphinx>=5.0"]
+dev = ["pytest>=8", "httpx>=0.27"]
+all = ["transcriber[whisper,sphinx,dev]"]
+
+[project.scripts]
+transcriber = "transcriber.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
