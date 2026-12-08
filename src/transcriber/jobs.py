@@ -366,6 +366,14 @@ def run_worker_process(settings: Settings, threads: int) -> None:
     log.info("worker process %d: %d thread(s), engine=%s", os.getpid(), threads, engine.name)
     while not stop.is_set():
         stop.wait(1.0)
+    log.info("shutting down: no new jobs will be claimed")
     for thread in pool:
-        thread.join(timeout=5)
+        thread.join(timeout=2)
+    busy = sum(thread.is_alive() for thread in pool)
+    if busy:
+        # Don't close the database under a running job; just exit. Its heartbeat
+        # stops with the process, so another worker resumes it once the lease expires.
+        log.warning("%d job(s) interrupted; another worker will resume them after the lease "
+                    "expires (%.0fs)", busy, settings.lease_seconds)
+        return
     store.close()
